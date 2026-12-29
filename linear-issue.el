@@ -28,10 +28,10 @@
 (require 'url)
 (require 'url-http)
 (require 'parse-time)
+(require 'linear-core)
 
 ;; Silences warning about free variable.
 (defvar url-http-end-of-headers)
-(defvar linear-api-token)
 
 (defvar linear-issue-mode-map nil
   "Keymap for Linear issue detail major mode.")
@@ -198,14 +198,6 @@
   (interactive)
   (when (bound-and-true-p linear-current-issue-id)
     (linear-retrieve-issue linear-current-issue-id)))
-
-(defun linear-show-item-details ()
-  "Show detailed view of the item at point."
-  (interactive)
-  (let* ((item (linear--get-item-at-point))
-         (issue-id (plist-get item :id)))
-    (when issue-id
-      (linear-retrieve-issue issue-id))))
 
 (provide 'linear-issue)
 ;;; linear-issue.el ends here
