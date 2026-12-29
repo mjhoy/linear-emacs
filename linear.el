@@ -31,7 +31,7 @@
 
 (require 'url)
 (require 'url-http)
-(require 'auth-source)
+(require 'linear-core)
 (require 'linear-issue)
 
 (declare-function org-link-set-parameters "org")
@@ -58,27 +58,6 @@
 ;; Silences warning about free variable.
 (defvar url-http-end-of-headers)
 
-(defcustom linear-api-token nil
-  "Your Linear API token."
-  :type 'string
-  :group 'linear)
-
-(defcustom linear-api-use-auth-source t
-  "If non-nil, use auth-source to retrieve `linear-api-token' key.
-
-The secret should be stored in the format
-
-  machine api.linear.app password <API_KEY>
-
-in your `auth-sources' file."
-  :type 'boolean
-  :group 'linear)
-
-(defcustom linear-api-endpoint "https://api.linear.app/graphql"
-  "Linear GraphQL API endpoint URL."
-  :type 'string
-  :group 'linear)
-
 (defcustom linear-views
   '((:name "My Issues"
      :filter (:assignee me)))
@@ -87,14 +66,6 @@ Each element is a plist with keys :name and :filter.
 The :filter plist supports :assignee, :states, :team, and :project."
   :type '(repeat plist)
   :group 'linear)
-
-(defun linear--get-api-key-from-auth-source ()
-  "Retrieve linear API key from auth-source."
-  (let ((auth (nth 0 (auth-source-search :host "api.linear.app" :requires '(secret)))))
-    (funcall (plist-get auth :secret))))
-
-(when (and linear-api-use-auth-source (not linear-api-token))
-  (setq linear-api-token (linear--get-api-key-from-auth-source)))
 
 (defvar-local linear-current-view nil
   "The currently active Linear view in this buffer.")
@@ -285,6 +256,14 @@ VIEW is a view plist from `linear-views'; defaults to the first entry."
 (defun linear--get-item-at-point ()
   "Get the Linear item at point."
   (get-text-property (point) 'linear-item))
+
+(defun linear-show-item-details ()
+  "Show detailed view of the item at point."
+  (interactive)
+  (let* ((item (linear--get-item-at-point))
+         (issue-id (plist-get item :id)))
+    (when issue-id
+      (linear-retrieve-issue issue-id))))
 
 (defun linear--populate-buffer-err (response)
   "Takes a Linear error RESPONSE and writes to the buffer."
